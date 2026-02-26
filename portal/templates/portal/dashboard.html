@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard | Student Portal</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #f4f6fb;
+            transition: 0.3s;
+        }
+
+        /* DARK MODE */
+        body.dark-mode {
+            background: #1e1e2f;
+            color: #f1f1f1;
+        }
+
+        body.dark-mode .card,
+        body.dark-mode .profile-card {
+            background-color: #2b2b3c;
+            color: white;
+        }
+
+        body.dark-mode .navbar {
+            background: linear-gradient(90deg, #111827, #1f2937);
+        }
+
+        body.dark-mode .btn-outline-primary {
+            border-color: #6ea8fe;
+            color: #6ea8fe;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: linear-gradient(90deg, #4e73df, #224abe);
+        }
+
+        .profile-card {
+            border-radius: 15px;
+            background: white;
+            padding: 25px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+        }
+
+        .assignment-card {
+            border-radius: 15px;
+            transition: 0.3s;
+            border: none;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .assignment-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .btn-primary-custom {
+            background: linear-gradient(90deg, #4e73df, #224abe);
+            border: none;
+        }
+
+        .btn-delete {
+            background: #e74a3b;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #be2617;
+            color: white;
+        }
+
+        .toggle-btn {
+            cursor: pointer;
+            font-size: 18px;
+            margin-right: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- 🔵 NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-dark py-3">
+    <div class="container">
+        <a class="navbar-brand text-white" href="#">🎓 Student Portal</a>
+
+        <div class="ms-auto d-flex align-items-center">
+
+            <!-- 🌙 Dark Mode Toggle -->
+            <span class="toggle-btn text-white" onclick="toggleDarkMode()">
+                🌙
+            </span>
+
+            <span class="navbar-text text-white me-3">
+                {{ request.user.username }}
+            </span>
+
+            <a href="{% url 'logout' %}" class="btn btn-light btn-sm rounded-pill px-3">
+                Logout
+            </a>
+        </div>
+    </div>
+</nav>
+
+
+<div class="container mt-5">
+
+    <!-- PROFILE -->
+    <div class="profile-card mb-5">
+        <h4>{{ request.user.username }}</h4>
+        <p class="text-muted">Age: {{ request.user.studentprofile.age }}</p>
+    </div>
+
+    <!-- ASSIGNMENTS -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3>Your Assignments</h3>
+        <a href="{% url 'add_assignment' %}" 
+           class="btn btn-primary-custom text-white rounded-pill px-4">
+            + Add Assignment
+        </a>
+    </div>
+
+    {% if assignments %}
+        <div class="row">
+            {% for assignment in assignments %}
+                <div class="col-md-6 mb-4">
+                    <div class="card assignment-card p-4">
+
+                        <h5>{{ assignment.title }}</h5>
+                        <p class="text-muted">
+                            {{ assignment.description }}
+                        </p>
+
+                        <small>
+                            Submitted on: {{ assignment.submitted_at|date:"M d, Y H:i" }}
+                        </small>
+
+                        <div class="mt-3 d-flex gap-2">
+                            <a href="{{ assignment.file.url }}" 
+                               target="_blank"
+                               class="btn btn-outline-primary btn-sm rounded-pill px-3">
+                                View File
+                            </a>
+
+                            <a href="{% url 'delete' assignment.id %}" 
+                               class="btn btn-delete btn-sm rounded-pill px-3">
+                                Delete
+                            </a>
+                        </div>
+
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            No assignments submitted yet.
+        </div>
+    {% endif %}
+
+</div>
+
+
+<!-- 🌙 DARK MODE SCRIPT -->
+<script>
+    function toggleDarkMode() {
+        document.body.classList.toggle("dark-mode");
+
+        if (document.body.classList.contains("dark-mode")) {
+            localStorage.setItem("theme", "dark");
+        } else {
+            localStorage.setItem("theme", "light");
+        }
+    }
+
+    // Remember user preference
+    window.onload = function () {
+        if (localStorage.getItem("theme") === "dark") {
+            document.body.classList.add("dark-mode");
+        }
+    };
+</script>
+
+</body>
+</html>
